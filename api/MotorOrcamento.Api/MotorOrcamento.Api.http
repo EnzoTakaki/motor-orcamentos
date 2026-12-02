@@ -1,0 +1,53 @@
+@api = http://localhost:5080/api
+
+### Catálogo de módulos
+GET {{api}}/catalogo/modulos
+
+### Salvar orçamento (cria o cliente pelo nome, se ele não existir)
+POST {{api}}/orcamentos
+Content-Type: application/json
+
+{
+  "clienteNome": "Acme Corp",
+  "projeto": "Portal B2B",
+  "porte": "Pequena",
+  "moeda": "BRL",
+  "nivel": "Pleno",
+  "valorHora": 85,
+  "fatorIA": 0.3,
+  "complexidadeFront": 1.0,
+  "complexidadeBack": 1.0,
+  "margemLucro": 25,
+  "aliquota": 0.06,
+  "criticidade": "Nenhum",
+  "horasSLA": 0,
+  "cloudBase": 0,
+  "modulos": ["auth", "chatbot"]
+}
+
+### Listar orçamentos (filtros opcionais: clienteId, de, ate, porte)
+GET {{api}}/orcamentos?clienteId=1
+
+### Obter um orçamento
+GET {{api}}/orcamentos/1
+
+### Excluir orçamento
+DELETE {{api}}/orcamentos/1
+
+### Listar clientes (com quantidade e total orçado)
+GET {{api}}/clientes
+
+### Cadastrar cliente
+POST {{api}}/clientes
+Content-Type: application/json
+
+{ "nome": "Beta Ltda", "documento": "123.456.789-00", "email": "contato@beta.com", "porte": "Media" }
+
+### Atualizar parcialmente
+PATCH {{api}}/clientes/2
+Content-Type: application/json
+
+{ "porte": "Grande" }
+
+### Excluir cliente (apaga os orçamentos dele em cascata)
+DELETE {{api}}/clientes/2

@@ -1,0 +1,14 @@
+# Next.js
+web/node_modules
+web/.next
+web/out
+web/next-env.d.ts
+web/*.tsbuildinfo
+web/.env.local
+# .NET
+api/**/bin/
+api/**/obj/
+api/**/*.db
+api/**/*.db-shm
+api/**/*.db-wal
+.vs/
