@@ -16,7 +16,18 @@ async function requisitar<T>(caminho: string, init?: RequestInit): Promise<T> {
       headers: { 'Content-Type': 'application/json', ...init?.headers },
     });
   } catch {
-    throw new ErroApi('Não foi possível conectar à API. Verifique se ela está rodando.', 0);
+    // Site publicado (ex.: Vercel) tentando falar com "localhost": falta configurar a variável
+    const apiLocal = /localhost|127\.0\.0\.1/.test(API_URL);
+    const siteLocal = typeof window !== 'undefined' && /localhost|127\.0\.0\.1/.test(window.location.hostname);
+    if (apiLocal && !siteLocal) {
+      throw new ErroApi('O endereço da API não foi configurado. Defina a variável NEXT_PUBLIC_API_URL na Vercel e faça um novo deploy.', 0);
+    }
+    throw new ErroApi(
+      siteLocal
+        ? 'Não foi possível conectar à API. Verifique se ela está rodando (dotnet run na pasta api).'
+        : 'Não foi possível conectar à API. Se ela está num servidor gratuito, pode levar até 1 minuto para "acordar": tente de novo.',
+      0,
+    );
   }
   if (resposta.status === 204) return undefined as T;
   const corpo = await resposta.json().catch(() => null);

@@ -3,8 +3,14 @@ using MotorOrcamento.Api.Models;
 
 namespace MotorOrcamento.Api.Data;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+// Contexto do SQLite (desenvolvimento local). O PostgresDbContext herda deste e reaproveita todo o mapeamento.
+public class AppDbContext : DbContext
 {
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
+    // Usado pelas classes filhas (ex.: PostgresDbContext), que têm o próprio conjunto de migrations
+    protected AppDbContext(DbContextOptions options) : base(options) { }
+
     public DbSet<Cliente> Clientes => Set<Cliente>();
     public DbSet<Orcamento> Orcamentos => Set<Orcamento>();
     public DbSet<OrcamentoModulo> OrcamentoModulos => Set<OrcamentoModulo>();

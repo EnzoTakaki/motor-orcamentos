@@ -23,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: scriptTema }} />
       </head>
+      {/* suppressHydrationWarning: extensões do navegador (ex.: ColorZilla, Grammarly) injetam atributos no <body> */}
       <body className="min-h-dvh font-sans antialiased" suppressHydrationWarning>
         <Providers>
           <Navbar />

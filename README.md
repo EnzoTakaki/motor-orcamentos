@@ -91,7 +91,37 @@ dotnet ef migrations add NomeDaMudanca       # depois de alterar um Model
 dotnet ef database update                    # aplica no banco (a API também aplica ao iniciar)
 ```
 
-## Hospedagem
+## Hospedagem gratuita
 
-- **Site:** continua estático e pode ir para a Vercel ou a Netlify. Configure a variável `NEXT_PUBLIC_API_URL` com o endereço da API publicada.
-- **API:** precisa de um servidor que rode .NET. Ao publicar, adicione o endereço do site em `Cors:Origens` no `appsettings.json`.
+| Parte | Onde | Banco |
+| --- | --- | --- |
+| Site (`web/`) | **Vercel** (Root Directory = `web`) | — |
+| API (`api/MotorOrcamento.Api`) | **Render** (Docker, plano Free) | **Neon** (PostgreSQL, plano Free) |
+
+A API escolhe o banco pela configuração:
+- **Sem** `DATABASE_URL`: SQLite em arquivo (uso local).
+- **Com** `DATABASE_URL`: PostgreSQL. Aceita o formato URL do Neon (`postgresql://usuario:senha@host/banco?sslmode=require`).
+
+Ao iniciar, a API aplica as migrations do banco escolhido (`Migrations/` para SQLite, `Migrations/Postgres/` para PostgreSQL).
+
+Variáveis de ambiente da API no Render:
+
+| Variável | Valor |
+| --- | --- |
+| `DATABASE_URL` | Connection string do Neon |
+| `Cors__Origens__0` | Endereço do site na Vercel (ex.: `https://motor-orcamento.vercel.app`) |
+
+Variável do site na Vercel:
+
+| Variável | Valor |
+| --- | --- |
+| `NEXT_PUBLIC_API_URL` | Endereço da API no Render (ex.: `https://motor-orcamento-api.onrender.com`) |
+
+Depois de mudar `NEXT_PUBLIC_API_URL`, faça um **Redeploy** na Vercel (o valor é gravado no build).
+
+Para gerar uma migration nova depois de alterar um Model, gere para os dois bancos:
+
+```bash
+dotnet ef migrations add NomeDaMudanca --context AppDbContext
+dotnet ef migrations add NomeDaMudanca --context PostgresDbContext --output-dir Migrations/Postgres
+```

@@ -14,8 +14,9 @@ public class ClienteRepositoryEf(AppDbContext context) : IClienteRepository
         var consulta = context.Clientes.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(busca))
         {
-            var termo = $"%{busca.Trim()}%";
-            consulta = consulta.Where(c => EF.Functions.Like(c.Nome, termo) || (c.Documento != null && EF.Functions.Like(c.Documento, termo)));
+            // lower() + contains: busca sem diferenciar maiúsculas, igual no SQLite e no PostgreSQL
+            var termo = busca.Trim().ToLower();
+            consulta = consulta.Where(c => c.Nome.ToLower().Contains(termo) || (c.Documento != null && c.Documento.Contains(termo)));
         }
 
         return consulta
